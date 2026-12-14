@@ -1,0 +1,1101 @@
+/* Fonts are bundled locally (latin subsets, Google Fonts files) so the
+   page renders in its real typefaces with no network dependency. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("./assets/fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("./assets/fonts/lora-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #e9e4d2;
+  --surface: #f5f1e3;
+  --surface-2: #efe9d6;
+  --text: #1d2a21;
+  --dim: #4a5c4e;
+  --border: #cfc7a9;
+  --accent: #14532d;
+  --on-accent: #f3efe0;
+  --gold: #a37f14;
+  --gold-text: #7d6108;
+  --gold-bright: #c9a227;
+  --felt: #14532d;
+  --sea: #9db8ad;
+  --danger: #b3402e;
+  --notice-err-bg: #f3d9d2;
+  --notice-err-text: #7c2415;
+  --radius: 10px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c130e;
+    --surface: #16211a;
+    --surface-2: #1c2a21;
+    --text: #ece7d9;
+    --dim: #9db3a4;
+    --border: #2e4234;
+    --accent: #1d7040;
+    --on-accent: #f3efe0;
+    --gold: #c9a227;
+    --gold-text: #e3c34c;
+    --gold-bright: #e3c34c;
+    --felt: #14532d;
+    --sea: #0d2b26;
+    --danger: #e06a52;
+    --notice-err-bg: #3d1d16;
+    --notice-err-text: #f0b3a3;
+  }
+}
+
+/* The map host matches the canvas aspect (860:500 inline) at every width —
+   no letterbox sea bands on phones. */
+.map-host {
+  min-height: 0;
+}
+/* Non-interactive count/category pill — deliberately NOT .chip-tab, so it
+   never reads as a button. */
+.static-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface-2);
+  color: var(--dim);
+}
+
+/* Bet spots and number cells wrap their labels instead of clipping them. */
+.spot, .numcell {
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+  height: auto;
+}
+
+.font-flavour {
+  font-family: "Lora", Georgia, serif;
+  font-style: italic;
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+  /* Global keyboard focus: visible in both themes, on felt and paper. */
+  :focus-visible {
+    outline: 3px solid var(--gold-bright);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+  textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--gold-bright);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:active {
+    transform: scale(0.97);
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button:active {
+      transform: none;
+    }
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.btn {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+}
+.btn:disabled {
+  cursor: not-allowed;
+}
+/* Every button must LOOK disabled, not just be unclickable: the base
+   .btn included — a disabled primary action (e.g. "Buka meja QiuQiu"
+   with too few chips) must never render in the same solid accent green
+   as an active button. All variants get the same muted treatment
+   (greyed, desaturated, flat). The generic button rule covers the
+   felt spots / number cells / tile buttons that are not .btn. */
+.btn:disabled, .btn-gold:disabled, .btn-ghost:disabled, .btn-danger:disabled {
+  background: var(--surface-2);
+  color: var(--dim);
+  border-color: var(--border);
+  filter: grayscale(0.5);
+  opacity: 1;
+}
+button:disabled, .chip-tab:disabled {
+  cursor: not-allowed;
+}
+.spot:disabled, .numcell:disabled {
+  opacity: 0.65;
+  filter: grayscale(0.4);
+  color: #d8e2d9;
+}
+/* Disabled buttons sitting on dark felt stay readable in both themes:
+   muted dark surface + pale text, never the light paper treatment. */
+[style*="var(--felt)"] .btn:disabled, [style*="#101b13"] .btn:disabled {
+  background: rgba(0, 0, 0, 0.35);
+  color: #aebfb2;
+  border-color: rgba(243, 239, 224, 0.25);
+}
+.btn-gold {
+  background: var(--gold);
+  color: #171106;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-danger {
+  background: var(--danger);
+  color: #fff7f2;
+}
+.btn-sm {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.82rem;
+  min-height: 2.75rem;
+}
+
+.field {
+  min-height: 2.75rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.meter {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.meter > div {
+  height: 100%;
+  transform-origin: left;
+  transition: transform 300ms ease-out;
+}
+
+/* "Tab lain ›" scroll helper: phones only. Tailwind's sm:hidden utility
+   loses to the unlayered .btn display rule above (unlayered author CSS
+   beats @layer utilities in the cascade), which is why the helper leaked
+   onto desktop — this explicit unlayered media-query rule is the fix. */
+@media (min-width: 640px) {
+  .tab-scroll-helper {
+    display: none;
+  }
+}
+
+.chip-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface);
+  color: var(--dim);
+}
+.chip-tab[aria-selected="true"], .chip-tab[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+/* Kasino Nusantara PvC tables — flat felt pieces, gold is the only accent. */
+.pcard {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 54px;
+  border-radius: 6px;
+  background: #f5f1e3;
+  border: 1px solid #cfc7a9;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.pcard-back {
+  background: #7a1f16;
+  border-color: #c9a227;
+  outline: 2px solid rgba(201, 162, 39, 0.45);
+  outline-offset: -6px;
+}
+.die {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 7px);
+  grid-template-rows: repeat(3, 7px);
+  gap: 2px;
+  padding: 7px;
+  border-radius: 8px;
+  background: #f5f1e3;
+  border: 1px solid #cfc7a9;
+}
+.chipbtn {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 3px dashed rgba(245, 241, 227, 0.85);
+  color: #f5f1e3;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.histball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: #f3efe0;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.numcell {
+  min-height: 2.75rem;
+  padding: 0.2rem 0;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid rgba(243, 239, 224, 0.25);
+}
+.spot {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  border: 1.5px solid rgba(243, 239, 224, 0.55);
+  color: #f3efe0;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: transparent;
+}
+.spot-lg {
+  min-height: 3rem;
+  font-size: 0.95rem;
+}
+.betcircle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px dashed rgba(243, 239, 224, 0.5);
+  color: #b9c9bc;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ---- Kasino Nusantara reveal animations ----
+   Presentation only: every animation below plays out a result the server
+   has already settled. Transform/opacity only, strong ease-out
+   cubic-bezier(0.23, 1, 0.32, 1); reduced motion collapses to a fade. */
+.card-row {
+  perspective: 700px;
+  /* Cards deal INTO this box only: the clip keeps a flying card from ever
+     painting over the zone label (BANDAR / KARTUMU) that sits above the row. */
+  overflow: hidden;
+  padding: 4px 2px;
+}
+@keyframes kf-card-deal {
+  from { opacity: 0; transform: translate(16px, -10px) rotateY(64deg) scale(0.94); }
+  55% { opacity: 1; }
+  to { opacity: 1; transform: translate(0, 0) rotateY(0deg) scale(1); }
+}
+.anim-card-deal {
+  animation: kf-card-deal 550ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-win-pulse {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.018); }
+}
+.anim-win-pulse {
+  animation: kf-win-pulse 620ms cubic-bezier(0.23, 1, 0.32, 1) 2;
+  border-radius: 8px;
+}
+@keyframes kf-spot-win {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0); }
+  40% { box-shadow: 0 0 0 3px rgba(227, 195, 76, 0.95), 0 0 18px 3px rgba(201, 162, 39, 0.6); }
+}
+.anim-spot-win {
+  animation: kf-spot-win 620ms cubic-bezier(0.23, 1, 0.32, 1) 2;
+}
+@keyframes kf-die-tumble {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(3px, -6px) rotate(14deg); }
+  50% { transform: translate(-3px, -2px) rotate(-11deg); }
+  75% { transform: translate(2px, -5px) rotate(8deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+.anim-die-tumble {
+  animation: kf-die-tumble 240ms linear infinite;
+}
+@keyframes kf-die-land {
+  0% { transform: translateY(-10px) scale(1.12); }
+  55% { transform: translateY(1px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); }
+}
+.anim-die-land {
+  animation: kf-die-land 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-reel-spin {
+  0% { transform: translateY(-7px); opacity: 0.65; }
+  50% { transform: translateY(7px); opacity: 1; }
+  100% { transform: translateY(-7px); opacity: 0.65; }
+}
+.anim-reel-spin {
+  animation: kf-reel-spin 130ms linear infinite;
+  filter: blur(1.6px);
+}
+@keyframes kf-reel-stop {
+  0% { transform: translateY(-9px) scale(1.04); }
+  55% { transform: translateY(2px) scale(0.98); }
+  100% { transform: translateY(0) scale(1); }
+}
+.anim-reel-stop {
+  animation: kf-reel-stop 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-reel-tease {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+.anim-reel-tease {
+  animation: kf-reel-tease 420ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+@keyframes kf-ball-drop {
+  0% { opacity: 0; transform: translateY(-16px) scale(0.6); }
+  60% { opacity: 1; transform: translateY(2px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-ball-drop {
+  animation: kf-ball-drop 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Win/lose result callouts: feedback motion only — transform/opacity,
+   200ms strong ease-out from scale 0.95, plays once per new result (the
+   callout is keyed by result sequence, never by the 2.5s poll). Reduced
+   motion collapses both to an opacity-only fade (see the reduce block). */
+@keyframes kf-callout {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.anim-callout {
+  animation: kf-callout 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-callout-big {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.anim-callout-big {
+  animation: kf-callout-big 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-hist-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.anim-hist-in {
+  animation: kf-hist-in 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-table-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-table-in {
+  animation: kf-table-in 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-dealer-nod {
+  0% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(3px) rotate(-3deg); }
+  70% { transform: translateY(1px) rotate(1.5deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+.anim-dealer-nod {
+  animation: kf-dealer-nod 550ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  display: inline-flex;
+}
+.chipfx {
+  position: absolute;
+  left: 50%;
+  /* 48px up: the flight path stays inside the felt body and never crosses
+     the "Ketuk meja untuk mempercepat…" hint line pinned at the bottom. */
+  bottom: 48px;
+  width: 64px;
+  height: 46px;
+  margin-left: -32px;
+  z-index: 6;
+  pointer-events: none;
+}
+@keyframes kf-chip-spot {
+  from { opacity: 0; transform: translateY(56px) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-chip-spot {
+  animation: kf-chip-spot 380ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-chip-player {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(40px) scale(0.9); }
+}
+.anim-chip-player {
+  animation: kf-chip-player 650ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-chip-dealer {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-48px) scale(0.9); }
+}
+.anim-chip-dealer {
+  animation: kf-chip-dealer 650ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-puck-in {
+  from { opacity: 0; transform: translateX(26px) scale(0.8); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+.anim-puck-in {
+  animation: kf-puck-in 380ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Pencapaian unlock reveal: one short gold moment on the tile that just
+   flipped to earned — a rare, first-time event, so it earns the delight
+   budget. Transform/opacity/box-shadow only, strong ease-out, plays once. */
+@keyframes kf-ach-reveal {
+  0% { opacity: 0.35; transform: scale(0.96); box-shadow: 0 0 0 0 rgba(201, 162, 39, 0); }
+  55% { opacity: 1; transform: scale(1.015); box-shadow: 0 0 0 3px rgba(227, 195, 76, 0.95), 0 0 22px 4px rgba(201, 162, 39, 0.55); }
+  100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(201, 162, 39, 0); }
+}
+.anim-ach-reveal {
+  animation: kf-ach-reveal 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Papan Peringkat: one gold pulse on the pinned "Posisi kamu" row when the
+   viewer's own rank changes between snapshots. Plays once per change,
+   never loops; box-shadow only, strong ease-out. */
+@keyframes kf-lb-flash {
+  0% { box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 3px rgba(227, 195, 76, 0.9); }
+  100% { box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 0 rgba(227, 195, 76, 0); }
+}
+.anim-lb-flash {
+  animation: kf-lb-flash 1600ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Koran: the newly published article's one feedback reveal — the only
+   motion in the press section. Transform/opacity only, 200ms strong
+   ease-out, plays once when a fresh article id first appears. */
+@keyframes kf-koran-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-koran-in {
+  animation: kf-koran-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Balapan: a newly finished race's result row gets ONE 200ms reveal —
+   transform/opacity only, strong ease-out from scale 0.95 (Emil
+   Kowalski animate spec), keyed by race id so the 2.5s poll never
+   replays it. */
+@keyframes kf-race-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.anim-race-in {
+  animation: kf-race-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Properti: a newly bought property row and a newly resolved auction
+   result get ONE 200ms reveal — transform/opacity only, strong ease-out
+   from scale 0.95, keyed by row id so the 2.5s poll never replays it. */
+@keyframes kf-prop-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.anim-prop-in {
+  animation: kf-prop-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Perdagangan: a newly created or newly accepted (locked) offer card gets
+   ONE 200ms reveal — transform/opacity only, strong ease-out from scale
+   0.97, keyed by offer id + status so the 2.5s poll never replays it. */
+@keyframes kf-trade-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+.anim-trade-in {
+  animation: kf-trade-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Balapan: one short gold shimmer on the class badge when the driver's
+   class rises — a rare, first-time tier event (feedback, not a loop).
+   Box-shadow/opacity only, plays once per class change. */
+@keyframes kf-race-class {
+  0% { opacity: 0.55; box-shadow: 0 0 0 0 rgba(201, 162, 39, 0); }
+  55% { opacity: 1; box-shadow: 0 0 0 3px rgba(227, 195, 76, 0.95), 0 0 18px 3px rgba(201, 162, 39, 0.55); }
+  100% { opacity: 1; box-shadow: 0 0 0 0 rgba(201, 162, 39, 0); }
+}
+.anim-race-class {
+  animation: kf-race-class 1200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Peristiwa Bursa: a new UTC day's event gets ONE 200ms reveal —
+   transform/opacity only, strong ease-out from scale 0.95, keyed by the
+   event day so the 2.5s poll never replays it. */
+@keyframes kf-bursa-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.anim-bursa-in {
+  animation: kf-bursa-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Cuaca & Musim: a new UTC day's weather gets ONE 200ms reveal —
+   transform/opacity only, strong ease-out from scale 0.95, keyed by the
+   weather day so the 2.5s poll never replays it. */
+@keyframes kf-weather-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.anim-weather-in {
+  animation: kf-weather-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Jalur Pendidikan: a newly enrolled banner / newly graduated course
+   gets ONE 200ms reveal — transform/opacity only, strong ease-out,
+   seen-state keyed so the 2.5s poll never replays it. */
+@keyframes kf-education-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-education-in {
+  animation: kf-education-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Perjalanan Dalam Transit: the flight strip/panel get ONE 200ms reveal
+   when a flight starts — transform/opacity only, strong ease-out, keyed
+   by the journey so the 2.5s poll never replays it. */
+@keyframes kf-travel-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-travel-in {
+  animation: kf-travel-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Perang Partai: one short 200ms reveal when the score changes or a new
+   war is declared — transform/opacity only, strong ease-out, keyed by
+   war id + score signature so the 2.5s poll never replays it. */
+@keyframes kf-party-war-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-party-war-in {
+  animation: kf-party-war-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kf-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-card-deal, .anim-callout, .anim-callout-big, .anim-hist-in,
+  .anim-table-in, .anim-ball-drop, .anim-die-land, .anim-reel-stop,
+  .anim-puck-in, .anim-chip-spot, .anim-ach-reveal, .anim-lb-flash,
+  .anim-koran-in, .anim-race-in, .anim-race-class, .anim-prop-in,
+  .anim-trade-in, .anim-bursa-in, .anim-weather-in, .anim-education-in,
+  .anim-party-war-in, .anim-travel-in {
+    animation-name: kf-fade;
+    animation-duration: 200ms;
+  }
+  .anim-die-tumble, .anim-reel-spin, .anim-reel-tease,
+  .anim-win-pulse, .anim-spot-win, .anim-dealer-nod,
+  .anim-chip-player, .anim-chip-dealer {
+    animation: none;
+  }
+}
+
+/* ---- review18 ---- */
+/* Mobile explanation text: 12px dim copy carries disabled reasons and
+   weather meaning on phones — raise it to 13px under 640px. Unlayered on
+   purpose so it beats the Tailwind utility layer. */
+@media (max-width: 639px) {
+  .text-xs {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+/* Per-control pending state: the button that started an action spins in
+   place (App.act marks the trigger), on top of the single-flight lock. */
+.btn-pending {
+  position: relative;
+}
+.btn-pending::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: kf-spin 700ms linear infinite;
+}
+@keyframes kf-spin {
+  to { transform: rotate(360deg); }
+}
+/* Gym/crime feedback moment: one ease-out pop on the stat/result chip. */
+@keyframes kf-stat-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.96); }
+  55% { opacity: 1; transform: translateY(0) scale(1.04); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-stat-pop {
+  animation: kf-stat-pop 450ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.feedback-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: var(--surface-2);
+  border: 1px solid var(--gold);
+  color: var(--gold-text);
+}
+/* Spectator badge bar sticks inside the PvP table header area. */
+.spectator-sticky {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+}
+/* Graduation badge (Lulus) — a real badge, not flat gold text. */
+.lulus-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: var(--gold);
+  color: #171106;
+  border: 1px solid var(--gold);
+}
+/* Balapan result lane: finish line at right, marker at relative finish. */
+.race-lane {
+  position: relative;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.race-lane::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 14px;
+  top: 50%;
+  border-top: 2px dashed var(--border);
+}
+.race-finish {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background:
+    repeating-conic-gradient(#1d2a21 0% 25%, #f5f1e3 0% 50%) 0 0 / 8px 8px;
+  border-left: 1px solid var(--border);
+}
+.race-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #171106;
+  font-size: 11px;
+  font-weight: 800;
+}
+@keyframes kf-race-run {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+.anim-race-run {
+  animation: kf-race-run 600ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* Landing sticky auth CTA (phones): jump to the form without scrolling. */
+.landing-cta {
+  position: sticky;
+  bottom: 12px;
+  z-index: 30;
+}
+@media (min-width: 1024px) {
+  .landing-cta { display: none; }
+}
+/* Company sub-boxes collapse natively; summary stays a real control. */
+.company-box > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.company-box > summary::-webkit-details-marker { display: none; }
+/* Dark-mode contrast hardening (review18): disabled felt controls and
+   dim-on-surface copy keep a readable margin in both themes. */
+[style*="var(--felt)"] .btn:disabled, [style*="#101b13"] .btn:disabled {
+  color: #c9dbcc;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-pending::after { animation: none; }
+  .anim-stat-pop, .anim-race-run {
+    animation-name: kf-fade;
+    animation-duration: 200ms;
+  }
+}
+
+/* TimerRing sweep: the 1s ticker steps the offset; a linear 1s transition
+   makes it glide. Reduced motion keeps the honest per-second step. */
+.timer-ring-progress { transition: stroke-dashoffset 1s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .timer-ring-progress { transition: none; }
+}
+
+/* ---- Roulette 3D studio stage (Kasino Nusantara) ---- */
+.roulette3d-stage {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #3a3325;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(243, 210, 124, 0.08);
+  background: #0a0f0a;
+  height: clamp(340px, 62vw, 480px);
+  margin-bottom: 12px;
+}
+/* No CSS width/height on the WebGL canvas: renderer.setSize owns the exact
+   pixel size, so the drawing buffer can never be stretched. */
+.roulette3d-mount { position: absolute; inset: 0; }
+.roulette3d-mount canvas { display: block; }
+.roulette3d-loading {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
+  align-items: center; justify-content: center; text-align: center; padding: 20px;
+  background: radial-gradient(80% 80% at 50% 40%, #16240f 0%, #070907 75%);
+  color: #b9b09a; font-size: 14px; z-index: 5;
+}
+.roulette3d-spinner {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 3px solid rgba(217, 164, 65, 0.25); border-top-color: #d9a441;
+  animation: kf-roulette3d-spin 0.9s linear infinite;
+}
+@keyframes kf-roulette3d-spin { to { transform: rotate(360deg); } }
+.roulette3d-live-ui { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.roulette3d-live-ui button { pointer-events: auto; }
+.roulette3d-phase-pill {
+  position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 9px;
+  background: rgba(5, 10, 6, 0.78); border: 1px solid rgba(217, 164, 65, 0.55); border-radius: 999px;
+  padding: 6px 13px 6px 7px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em; color: #f3d27c;
+  backdrop-filter: blur(5px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.roulette3d-phase-ring {
+  --p: 0; width: 26px; height: 26px; border-radius: 50%; flex: none; position: relative;
+  background: conic-gradient(#d9a441 calc(var(--p) * 1turn), rgba(243, 210, 124, 0.18) 0);
+}
+.roulette3d-phase-ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #0a120a; }
+.roulette3d-phase-pill.live .roulette3d-phase-ring { animation: kf-roulette3d-pulse 1s ease-in-out infinite alternate; }
+@keyframes kf-roulette3d-pulse { from { filter: brightness(0.85); } to { filter: brightness(1.35); } }
+.roulette3d-sound-btn {
+  position: absolute; top: 52px; left: 10px; min-height: 34px; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+  background: rgba(5, 10, 6, 0.72); color: #f4ecd7; border: 1px solid rgba(243, 210, 124, 0.4);
+  font-size: 11.5px; font-weight: 700; backdrop-filter: blur(5px);
+}
+.roulette3d-stats {
+  position: absolute; top: 52px; right: 10px; width: 128px; padding: 9px 10px; border-radius: 13px;
+  background: rgba(5, 10, 6, 0.74); border: 1px solid rgba(217, 164, 65, 0.4); backdrop-filter: blur(5px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); font-size: 11px; line-height: 1.45; color: #f4ecd7;
+}
+.roulette3d-stats h3 { margin: 0 0 4px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #d9a441; }
+.roulette3d-stats .row { display: flex; justify-content: space-between; gap: 6px; }
+.roulette3d-stats .row b { font-variant-numeric: tabular-nums; }
+.roulette3d-stats .hot b { color: #ff9a8a; }
+.roulette3d-stats .cold b { color: #9fc6ff; }
+.roulette3d-beads { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.roulette3d-bead {
+  width: 19px; height: 19px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 9.5px; font-weight: 800; color: #fff;
+  box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+}
+.roulette3d-bead.red { background: radial-gradient(circle at 38% 32%, #e0484f, #8f141b); }
+.roulette3d-bead.black { background: radial-gradient(circle at 38% 32%, #4a4d57, #0c0c10); }
+.roulette3d-bead.green { background: radial-gradient(circle at 38% 32%, #25b565, #064d24); }
+.roulette3d-beads .bead-empty { color: #b9b09a; font-size: 10.5px; }
+.roulette3d-banner {
+  position: absolute; left: 50%; top: 16%; transform: translate(-50%, -14px) scale(0.92); z-index: 8;
+  text-align: center; padding: 14px 30px 16px; border-radius: 18px; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(16, 24, 14, 0.92), rgba(6, 10, 6, 0.94));
+  border: 1.5px solid #d9a441; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7), 0 0 34px rgba(217, 164, 65, 0.35);
+  transition: opacity 0.35s, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.roulette3d-banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.roulette3d-banner .big-num {
+  font-family: Georgia, "Times New Roman", serif; font-size: 64px; font-weight: 800; line-height: 1; color: #fff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+}
+.roulette3d-banner .big-label { margin-top: 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase; color: #f3d27c; }
+.roulette3d-banner .big-sub { margin-top: 5px; font-size: 13px; color: #f4ecd7; }
+@media (max-width: 560px) {
+  .roulette3d-stats { width: 104px; top: 50px; padding: 7px 8px; font-size: 10px; }
+  .roulette3d-phase-pill { font-size: 11.5px; padding-right: 10px; }
+  .roulette3d-banner { top: 12%; padding: 10px 20px 12px; max-width: 82%; }
+  .roulette3d-banner .big-num { font-size: 48px; }
+  .roulette3d-sound-btn { top: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roulette3d-phase-pill.live .roulette3d-phase-ring { animation: none; }
+  .roulette3d-banner { transition: opacity 0.15s; }
+  .roulette3d-spinner { animation-duration: 2s; }
+}
+
+/* ---- Roulette betting table (approved prototype layout) ----
+   One shared betting layout for the 3D stage and the WebGL-fallback 2D
+   wheel: curved chip tray above the felt grid, 0 spanning the three
+   number rows in real table order, dozens + even-money rows under the
+   grid, 2:1 column cells at the row ends, oval racetrack over the
+   stage's bottom-left, glossy denomination chips physically stacked on
+   the spots they were placed on. Ported from the prototype's bet-grid /
+   chip-btn / racetrack styles. */
+.rbet-hud { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+.rbet-hud .cell {
+  background: rgba(5, 10, 6, 0.55); border: 1px solid rgba(217, 164, 65, 0.35);
+  border-radius: 12px; padding: 8px 10px; text-align: center; min-width: 0;
+}
+.rbet-hud .k { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #b9c9bc; }
+.rbet-hud .v { font-size: 19px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; color: #f3efe0; }
+.rbet-hud .v.gold { color: #f3d27c; }
+.rbet-chips-label { text-align: center; color: #b9c9bc; font-size: 12.5px; margin-top: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+/* Curved tray, as in the prototype's 3D mode: felt ellipse, chips on an arc. */
+.rbet-tray {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px auto 0;
+  background: radial-gradient(ellipse 90% 130% at 50% 130%, rgba(20, 83, 45, 0.85), rgba(10, 16, 10, 0.9) 70%);
+  border: 1px solid rgba(217, 164, 65, 0.45); border-radius: 50% / 100% 100% 18px 18px;
+  padding: 20px 12px 16px; max-width: 560px;
+  box-shadow: inset 0 10px 24px rgba(0, 0, 0, 0.55), 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+.rbet-chip-btn {
+  --c1: #fff; --c2: #999;
+  width: 58px; height: 58px; min-height: 58px; border-radius: 50%; border: none; cursor: pointer; position: relative;
+  font-weight: 800; font-size: 16px; color: #fff; flex: none;
+  background: radial-gradient(circle at 50% 42%, var(--c1) 0 58%, var(--c2) 60% 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 -4px 8px rgba(0, 0, 0, 0.35), inset 0 3px 6px rgba(255, 255, 255, 0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.rbet-chip-btn::before {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  border: 4px dashed rgba(255, 255, 255, 0.9);
+}
+.rbet-chip-btn::after {
+  content: ""; position: absolute; inset: 15px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55); background: rgba(0, 0, 0, 0.14);
+}
+.rbet-chip-btn span { position: relative; z-index: 2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.rbet-tray .rbet-chip-btn:nth-child(1), .rbet-tray .rbet-chip-btn:nth-child(5) { transform: translateY(9px); }
+.rbet-tray .rbet-chip-btn:nth-child(2), .rbet-tray .rbet-chip-btn:nth-child(4) { transform: translateY(3px); }
+.rbet-chip-btn[aria-pressed="true"] {
+  transform: translateY(-7px) scale(1.07);
+  box-shadow: 0 14px 22px rgba(0, 0, 0, 0.6), 0 0 0 3px #d9a441, inset 0 -4px 8px rgba(0, 0, 0, 0.35);
+}
+.rbet-chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Felt grid wrap (felt texture set inline from the owned asset). */
+.rbet-grid-wrap {
+  margin-top: 12px; border-radius: 18px; padding: 14px 10px 12px; position: relative;
+  background-size: cover; background-position: center;
+  border: 1px solid #3a3325; box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.6), 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.rbet-grid-wrap::before {
+  content: ""; position: absolute; inset: 8px; border: 1.5px solid rgba(243, 210, 124, 0.4);
+  border-radius: 12px; pointer-events: none;
+}
+.rbet-grid {
+  display: grid; gap: 3px; position: relative;
+  grid-template-columns: 30px repeat(12, minmax(0, 1fr)) 34px;
+}
+.rbet-cell {
+  appearance: none; border: 1.5px solid rgba(244, 236, 215, 0.65); background: rgba(6, 26, 14, 0.55); color: #fff;
+  border-radius: 8px; min-height: 44px; padding: 2px 0; font-size: 13px; font-weight: 700; cursor: pointer;
+  position: relative; font-variant-numeric: tabular-nums;
+  display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center;
+  transition: background 0.15s, transform 0.1s;
+}
+.rbet-cell:active { transform: scale(0.96); }
+.rbet-cell.red { background: rgba(140, 18, 24, 0.72); }
+.rbet-cell.black { background: rgba(10, 10, 14, 0.78); }
+.rbet-cell.zero { background: rgba(9, 110, 52, 0.8); grid-row: span 3; font-size: 17px; }
+.rbet-cell.outside { font-size: 12px; letter-spacing: 0.04em; min-height: 42px; }
+.rbet-cell.colbet { font-size: 11px; letter-spacing: 0.02em; }
+.rbet-cell .rbet-label { position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); pointer-events: none; }
+.rbet-cell.hit { box-shadow: 0 0 0 3px #f3d27c, 0 0 22px rgba(243, 210, 124, 0.75); z-index: 3; }
+.rbet-cell:disabled { opacity: 0.75; cursor: not-allowed; }
+.rbet-diamond { width: 11px; height: 11px; transform: rotate(45deg); border-radius: 2px; flex: none; box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.5); }
+.rbet-diamond.r { background: #e33; }
+.rbet-diamond.b { background: #26262c; border: 1px solid rgba(255, 255, 255, 0.5); }
+/* Placed chip stack sitting on the spot: glossy denomination discs with
+   dashed edge spots, offset layers, total amount on the top chip. */
+.rbet-stack {
+  position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; z-index: 2;
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.rbet-stack .disc {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, var(--c1) 0 58%, var(--c2) 60% 100%);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.6), inset 0 -3px 6px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+}
+.rbet-stack .disc::before {
+  content: ""; position: absolute; inset: 2px; border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.9);
+}
+.rbet-stack .disc::after {
+  content: ""; position: absolute; inset: 8px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(0, 0, 0, 0.16);
+}
+.rbet-stack .amt {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  font-variant-numeric: tabular-nums; z-index: 2;
+}
+.rbet-stack.dark-amt .amt { color: #22242a; text-shadow: none; }
+.rbet-stack.small { width: 27px; height: 27px; }
+.rbet-stack.small .amt { font-size: 9.5px; }
+/* Oval racetrack over the stage bottom-left (both renderers). */
+.rbet-stage-wrap { position: relative; }
+.rbet-racetrack {
+  position: absolute; left: 10px; bottom: 22px; width: 196px; padding: 8px 10px 10px; z-index: 8;
+  border-radius: 50% / 42%; text-align: center;
+  background: radial-gradient(ellipse at 50% 42%, rgba(20, 83, 45, 0.92), rgba(7, 32, 18, 0.94) 72%);
+  border: 2px solid rgba(217, 164, 65, 0.65);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), inset 0 0 0 5px rgba(5, 10, 6, 0.45), inset 0 0 26px rgba(0, 0, 0, 0.55);
+}
+.rbet-racetrack h3 { margin: 2px 0 6px; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #f3d27c; }
+.rbet-sector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 0 14px; }
+.rbet-sector-btn {
+  position: relative; min-height: 36px; border-radius: 999px; cursor: pointer; padding: 4px 2px;
+  background: rgba(6, 26, 14, 0.72); color: #fff; border: 1.5px solid rgba(244, 236, 215, 0.6);
+  font-size: 11px; font-weight: 800; line-height: 1.15;
+}
+.rbet-sector-btn small { display: block; font-size: 9px; font-weight: 600; color: #b9b09a; }
+.rbet-sector-btn:active { transform: scale(0.96); }
+.rbet-sector-btn.hit { box-shadow: 0 0 0 3px #f3d27c, 0 0 20px rgba(243, 210, 124, 0.8); }
+.rbet-sector-btn:disabled { opacity: 0.75; cursor: not-allowed; }
+/* Controls under the grid: Bersihkan / Urungkan + big gold SPIN. */
+.rbet-controls { display: flex; gap: 10px; margin-top: 16px; }
+.rbet-btn-clear {
+  flex: 0 0 auto; padding: 0 16px; min-height: 56px; border-radius: 14px; cursor: pointer;
+  background: #1a201a; color: #f4ecd7; border: 1px solid rgba(217, 164, 65, 0.4); font-size: 14px; font-weight: 700;
+}
+.rbet-btn-clear:disabled { opacity: 0.45; cursor: not-allowed; }
+.rbet-btn-spin {
+  flex: 1; min-height: 56px; border: none; border-radius: 14px; cursor: pointer; min-width: 0;
+  font-size: 17px; font-weight: 800; letter-spacing: 0.14em; color: #241a05;
+  background: linear-gradient(180deg, #f3d27c 0%, #d9a441 55%, #b8862f 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -3px 6px rgba(90, 60, 5, 0.45);
+  transition: transform 0.12s, filter 0.12s;
+}
+.rbet-btn-spin:active { transform: scale(0.985); }
+.rbet-btn-spin:disabled { filter: grayscale(0.5) brightness(0.7); cursor: not-allowed; }
+@media (min-width: 760px) {
+  .rbet-grid { grid-template-columns: 48px repeat(12, minmax(0, 1fr)) 52px; gap: 5px; }
+  .rbet-cell { font-size: 15.5px; min-height: 48px; }
+  .rbet-cell.outside { font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .rbet-racetrack { width: 164px; padding: 6px 6px 8px; bottom: 18px; }
+  .rbet-sector-grid { padding: 0 8px; gap: 4px; }
+  .rbet-sector-btn { min-height: 33px; font-size: 10px; }
+  .rbet-hud .v { font-size: 16.5px; }
+  .rbet-chip-btn { width: 52px; height: 52px; min-height: 52px; font-size: 15px; }
+  .rbet-controls { flex-wrap: wrap; }
+  .rbet-btn-spin { flex: 1 1 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rbet-chip-btn, .rbet-cell, .rbet-btn-spin, .rbet-sector-btn { transition: none; }
+}
+
+/* Wide spots (dozens / even-money / sector pills): the stack sits at the
+   right edge so the spot label stays readable next to the chip, the way
+   the prototype's corner stake badge kept labels clear. Number cells keep
+   the chip centred on the number, like a real table. */
+.rbet-cell.outside .rbet-stack { left: auto; right: 5px; transform: translateY(-50%); }
+.rbet-sector-btn .rbet-stack { left: auto; right: -5px; top: -7px; transform: none; }
+@media (max-width: 560px) {
+  .rbet-cell.outside { font-size: 10px; letter-spacing: 0; padding: 2px 1px; gap: 3px; }
+  .rbet-cell.outside .rbet-label { padding-right: 24px; }
+  .rbet-diamond { width: 8px; height: 8px; }
+  .rbet-cell.colbet { font-size: 10px; }
+}
+
+@media (max-width: 560px) {
+  .rbet-cell.outside .rbet-label { white-space: nowrap; padding-right: 20px; }
+  .rbet-cell.outside .rbet-stack { width: 24px; height: 24px; right: 2px; }
+  .rbet-cell.outside .rbet-stack .amt { font-size: 9px; }
+}

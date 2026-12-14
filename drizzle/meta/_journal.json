@@ -1,0 +1,216 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796923429384,
+      "tag": "0001_initial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796923429384,
+      "tag": "0002_game_world_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796932283641,
+      "tag": "0003_daily_missions_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796946817113,
+      "tag": "0004_achievements_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796950124066,
+      "tag": "0005_events_meta_json",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796953858524,
+      "tag": "0006_casino_lifetime_winnings_counter",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796955624296,
+      "tag": "0007_test_grant_used_flag",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796957428913,
+      "tag": "0008_koran_newspapers_articles",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796961192046,
+      "tag": "0009_racing_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796964772601,
+      "tag": "0010_property_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796968383808,
+      "tag": "0011_trade_offers_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796971965300,
+      "tag": "0012_bursa_events_and_benefit_holds",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796975325388,
+      "tag": "0013_cuaca_musim_weather_days_and_race_weather_lock",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796978952876,
+      "tag": "0014_education_enrollments_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796982447632,
+      "tag": "0015_party_wars_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1796986219804,
+      "tag": "0016_travel_journeys_and_region_visits",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1797011624835,
+      "tag": "0017_run20_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797022145728,
+      "tag": "0018_run21_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797025359809,
+      "tag": "0019_run22_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797030014591,
+      "tag": "0020_run23_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1797033379822,
+      "tag": "0021_run24_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1797039826983,
+      "tag": "0022_run25_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1797046573129,
+      "tag": "0023_run27_hardening_ledgers",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1797050602138,
+      "tag": "0024_run28_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1797053714420,
+      "tag": "0025_run29_committed_payout_intents",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1797057528791,
+      "tag": "0026_run30_hardening_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1797069240357,
+      "tag": "0027_run33_hardening_uniques",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1797075460873,
+      "tag": "0028_run35_benefit_paid_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1797078933938,
+      "tag": "0029_run36_benefit_paid_per_payment",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1797104357859,
+      "tag": "0030_staff_ledger_wage_restore",
+      "breakpoints": true
+    }
+  ]
+}
