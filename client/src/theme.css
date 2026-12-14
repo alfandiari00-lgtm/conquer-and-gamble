@@ -1,3 +1,8 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+@import "./ui/tokens.css";
+@import "./ui/atlas.css";
+
 /* Fonts are bundled locally (latin subsets, Google Fonts files) so the
    page renders in its real typefaces with no network dependency. */
 @font-face {
@@ -14,9 +19,6 @@
   font-style: italic;
   font-display: swap;
 }
-@import "tailwindcss";
-@import "tailwindcss-safe-area";
-
 @theme {
   --text-xs: 12px;
   --text-xs--line-height: 16px;
@@ -35,51 +37,7 @@
 }
 
 :root {
-  color-scheme: light dark;
-  --bg: #e9e4d2;
-  --surface: #f5f1e3;
-  --surface-2: #efe9d6;
-  --text: #1d2a21;
-  --dim: #4a5c4e;
-  --border: #cfc7a9;
-  --accent: #14532d;
-  --on-accent: #f3efe0;
-  --gold: #a37f14;
-  --gold-text: #7d6108;
-  --gold-bright: #c9a227;
-  --felt: #14532d;
-  --sea: #9db8ad;
-  --danger: #b3402e;
-  --notice-err-bg: #f3d9d2;
-  --notice-err-text: #7c2415;
-  --radius: 10px;
-  --space-surface: var(--surface);
-  --space-surface-alt: var(--surface-2);
-  --space-muted: var(--dim);
-  --space-border: var(--border);
-  --space-accent: var(--accent);
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c130e;
-    --surface: #16211a;
-    --surface-2: #1c2a21;
-    --text: #ece7d9;
-    --dim: #9db3a4;
-    --border: #2e4234;
-    --accent: #1d7040;
-    --on-accent: #f3efe0;
-    --gold: #c9a227;
-    --gold-text: #e3c34c;
-    --gold-bright: #e3c34c;
-    --felt: #14532d;
-    --sea: #0d2b26;
-    --danger: #e06a52;
-    --notice-err-bg: #3d1d16;
-    --notice-err-text: #f0b3a3;
-  }
 }
 
 /* The map host matches the canvas aspect (860:500 inline) at every width —
@@ -121,13 +79,13 @@
   }
   /* Global keyboard focus: visible in both themes, on felt and paper. */
   :focus-visible {
-    outline: 3px solid var(--gold-bright);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
     border-radius: 4px;
   }
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
   textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
-    outline: 3px solid var(--gold-bright);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
   button {
@@ -205,7 +163,7 @@ button:disabled, .chip-tab:disabled {
   border-color: var(--border);
 }
 .btn-danger {
-  background: var(--danger);
+  background: var(--danger-fill);
   color: #fff7f2;
 }
 .btn-sm {

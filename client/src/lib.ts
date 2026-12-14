@@ -2,7 +2,7 @@
 
 // Build identifier — kept in step with BUILD_ID in server/src/actions.ts;
 // the snapshot's own buildId (world.buildId) wins wherever it is shown.
-export const BUILD_ID = "2026-12-14-review76-r1";
+export const BUILD_ID = "2026-12-14-atlas-ui-r1";
 
 export interface Me {
   id: number;

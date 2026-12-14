@@ -29,14 +29,15 @@ function Bar({ icon, label, value, cap, color, title }: { icon: IconName; label:
     ? `${title ?? ""} Nilai sebenarnya ${fmt(value)} dari batas ${fmt(cap)} — kelebihan ${fmt(value - cap)} berasal dari bonus (makanan, kursus, atau barang pakai) dan tetap terpakai; bar hanya berhenti beregenerasi saat mencapai batas.`
     : title;
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5" title={fullTitle}>
-      <span className="flex items-center gap-1 font-bold text-xs" style={{ minWidth: 74 }}>
+    <div className="atlas-resource" title={fullTitle}>
+      <span className="flex items-center gap-1 font-bold text-xs">
         <Icon name={icon} size={14} /> {label}
       </span>
-      <div className="meter flex-1" style={{ minWidth: 70 }} role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={cap} aria-valuetext={`${fmt(value)} dari ${fmt(cap)}`}>
+      <div className="meter" role="meter" aria-label={label} aria-valuenow={Math.min(value, cap)} aria-valuemin={0} aria-valuemax={cap} aria-valuetext={`${fmt(value)} dari ${fmt(cap)}`}>
         <div style={{ transform: `scaleX(${Math.min(1, value / Math.max(1, cap))})`, background: color, width: "100%" }} />
       </div>
-      <span className="tabular-nums text-xs" style={{ minWidth: 64, textAlign: "right" }}>{fmt(value)} / {fmt(cap)}{over ? ` (+${fmt(value - cap)} bonus)` : ""}</span>
+      <span className="atlas-resource-value tabular-nums text-xs">{fmt(value)} / {fmt(cap)}</span>
+      {over && <span className="atlas-resource-bonus text-xs">+{fmt(value - cap)} bonus</span>}
     </div>
   );
 }
@@ -55,7 +56,7 @@ function LandingMapPreview({ foundedIds, regionsFounded, regionsTotal }: { found
   const [picked, setPicked] = useState<string | null>(null);
   const pickedProv = PROVINCES.find((pr) => pr.r === picked) ?? null;
   return (
-    <figure className="panel overflow-hidden">
+    <figure className="panel atlas-landing-map">
       <svg viewBox="0 0 860 500" className="block w-full" role="img"
         aria-label={`Pratinjau peta dunia bersama: ${regionsFounded} dari ${regionsTotal} daerah sudah emas (negara didirikan), sisanya putih (belum ada negara).`}>
         <rect x="0" y="0" width="860" height="500" fill="#0d2b26" />
@@ -113,42 +114,14 @@ function AuthScreen({ onAuth }: { onAuth: (token: string) => void }) {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className="mx-auto max-w-7xl px-4 pt-6 pb-36 lg:py-10">
-        <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-x-14 lg:gap-y-8 items-start">
-          <div className="lg:col-start-1">
-            <p className="font-flavour text-[var(--dim)] text-lg">Tidak ada penguasa AI. Tiap presiden adalah pemain, tiap harga adalah hasil tawar-menawar.</p>
-            <h1 className="text-4xl lg:text-5xl font-extrabold mt-3 leading-tight">Parlementer 2D — Multiplayer</h1>
-            <p className="mt-3 text-[var(--dim)] text-lg">
-              Satu Indonesia bersama, 38 daerah, setiap warga adalah akun asli. Dirikan negara, jalankan perusahaan, perdagangkan saham dan KNC,
-              menangkan pemilu, berperang 24 jam, duduk di meja kasino bersama pemain lain, dan balapan di sirkuit Balapan — semuanya disimpan dan diputuskan di server.
-            </p>
+      <main className="atlas-landing">
+        <div className="atlas-landing-grid">
+          <div className="atlas-intro">
+            <p className="atlas-wordmark"><Icon name="flag" size={18} /> Conquer &amp; Gamble</p>
+            <h1>Indonesia di tangan para pemain.</h1>
+            <p>Dirikan negara, bangun perusahaan, atau menangkan pemilu. Di 38 daerah yang saling terhubung, pemain menentukan siapa yang memimpin dan berapa harga di pasar.</p>
           </div>
-          <div className="lg:col-start-1 lg:row-start-2">
-            <div className="mb-3">
-              {stats ? (
-                <>
-                <LandingMapPreview foundedIds={stats.foundedRegionIds ?? []} regionsFounded={stats.regionsFounded} regionsTotal={stats.regionsTotal} />
-                <p className="mt-2 text-sm text-[var(--dim)]">Legenda: daerah <strong>emas</strong> = sudah ada negara yang didirikan ({fmt(stats.regionsFounded)}/{fmt(stats.regionsTotal)}) · daerah <strong>putih</strong> = belum ada negara, menunggu pendiri Level 10 + 100 gold.</p>
-                </>
-              ) : (
-                <p className="text-sm text-[var(--dim)]">{statsQuery.isError ? "Pratinjau peta belum bisa dimuat dari server." : "Memuat pratinjau peta dari server…"}</p>
-              )}
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                ["Satu peta bersama", "38 daerah mulai dari putih. Pendiri Level 10 pertama mengecat satu daerah jadi emas — dengan nama negara pilihannya sendiri. Satukan 5 daerah untuk memenangkan peta."],
-                ["Ekonomi pemain murni", "Perusahaan, pasar pemain, order book Bursa Saham, dan tambang KNC — tidak ada NPC yang pernah menetapkan harga."],
-                ["Politik 14 hari", "Partai, parlemen, dan presiden dalam siklus pemilu 14 hari yang nyata, plus perang 24 jam yang diputuskan oleh total kerusakan."],
-                ["Kasino Nusantara & Balapan", `${CASINO_TABLE_COUNT} meja: PvP QiuQiu dan Gaple sungguhan melawan warga lain, ${GAMES.length} permainan Player-vs-Com dengan tepi rumahnya tercetak di felt — plus Balapan: lisensi, garasi, kelas E–A, dan balapan kustom berpot gold.`],
-              ].map(([title, body]) => (
-                <div key={title} className="panel p-4">
-                  <h2 className="font-bold">{title}</h2>
-                  <p className="text-sm text-[var(--dim)] mt-1">{body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div id="auth-panel" className="panel p-5 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-6">
+          <div id="auth-panel" className="panel atlas-auth">
           <h2 className="text-xl font-extrabold mb-1">Masuk ke dunia bersama</h2>
           <p className="text-sm text-[var(--dim)] mb-4">Daftar warga baru atau masuk dengan wargamu yang sudah ada.</p>
           <div className="flex gap-2 mb-4" role="group" aria-label="Akun">
@@ -201,6 +174,43 @@ function AuthScreen({ onAuth }: { onAuth: (token: string) => void }) {
             </div>
           )}
           </div>
+          <div className="atlas-world-preview">
+            <div className="mb-3">
+              {stats ? (
+                <>
+                <LandingMapPreview foundedIds={stats.foundedRegionIds ?? []} regionsFounded={stats.regionsFounded} regionsTotal={stats.regionsTotal} />
+                <p className="mt-2 text-sm text-[var(--dim)]">Legenda: daerah <strong>emas</strong> = sudah ada negara yang didirikan ({fmt(stats.regionsFounded)}/{fmt(stats.regionsTotal)}) · daerah <strong>putih</strong> = belum ada negara, menunggu pendiri Level 10 + 100 gold.</p>
+                </>
+              ) : (
+                <figure className="panel atlas-landing-map">
+                  <svg viewBox="0 0 860 500" className="block w-full" role="img" aria-label="Peta dasar Indonesia tanpa status negara">
+                    <rect width="860" height="500" fill="var(--cg-sea)" />
+                    {PROVINCES.map((province) => (
+                      <g key={province.r} fill="#8ba59e" stroke="var(--cg-sea)" strokeWidth="0.9">
+                        {province.p.map((ring, index) => <polygon key={index} points={ring.join(" ")} />)}
+                      </g>
+                    ))}
+                  </svg>
+                  <figcaption className="px-3 py-2 text-sm text-[var(--dim)]">
+                    {statsQuery.isError ? "Peta dasar Indonesia. Status negara belum bisa dimuat dari server." : "Peta dasar Indonesia. Memuat status negara…"}
+                  </figcaption>
+                </figure>
+              )}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                ["Satu peta bersama", "38 daerah mulai dari putih. Pendiri Level 10 pertama mengecat satu daerah jadi emas — dengan nama negara pilihannya sendiri. Satukan 5 daerah untuk memenangkan peta."],
+                ["Ekonomi pemain murni", "Perusahaan, pasar pemain, order book Bursa Saham, dan tambang KNC — tidak ada NPC yang pernah menetapkan harga."],
+                ["Politik 14 hari", "Partai, parlemen, dan presiden dalam siklus pemilu 14 hari yang nyata, plus perang 24 jam yang diputuskan oleh total kerusakan."],
+                ["Kasino Nusantara & Balapan", `${CASINO_TABLE_COUNT} meja: PvP QiuQiu dan Gaple sungguhan melawan warga lain, ${GAMES.length} permainan Player-vs-Com dengan tepi rumahnya tercetak di felt — plus Balapan: lisensi, garasi, kelas E–A, dan balapan kustom berpot gold.`],
+              ].map(([title, body]) => (
+                <div key={title} className="panel p-4">
+                  <h2 className="font-bold">{title}</h2>
+                  <p className="text-sm text-[var(--dim)] mt-1">{body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
         <section className="mt-12" aria-label="Cara dunia bersama bekerja">
@@ -235,7 +245,7 @@ function AuthScreen({ onAuth }: { onAuth: (token: string) => void }) {
             )}
           </div>
         </section>
-        <p className="mt-8 text-xs text-[var(--dim)]">Versi build: {stats?.buildId ?? BUILD_ID} · Parlementer 2D Multiplayer — dunia bersama server-authoritative.</p>
+        <p className="mt-8 text-xs text-[var(--dim)]">Versi build: {stats?.buildId ?? BUILD_ID} · Conquer & Gamble — dunia bersama server-authoritative.</p>
         <div className="landing-cta mt-4 pb-safe">
           <a href="#auth-panel" className="btn btn-gold w-full text-sm" onClick={(e) => { e.preventDefault(); document.getElementById("auth-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Ke formulir masuk / daftar</a>
         </div>
@@ -976,9 +986,11 @@ function GameShell({ token, onLogout }: { token: string; onLogout: () => void })
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <header className="panel mx-3 mt-3 p-3 sm:mx-4">
+      <div className="atlas-shell">
+      <header className="atlas-masthead">
+        <p className="atlas-wordmark"><Icon name="flag" size={18} /> Conquer &amp; Gamble</p>
         <div className="flex items-start gap-3">
-          <Portrait size={56} />
+          <Portrait size={40} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <h1 className="text-xl font-extrabold leading-tight">{me.name}</h1>
@@ -996,13 +1008,13 @@ function GameShell({ token, onLogout }: { token: string; onLogout: () => void })
                 <button type="button" className="btn btn-ghost btn-sm" aria-expanded={false} onClick={() => setConfirmLogout(true)}>Keluar</button>
               )}
             </div>
-            <div className="grid gap-1 mt-2 sm:grid-cols-2 sm:gap-x-6">
-              <Bar icon="bolt" label="ENERGI" value={me.energy} cap={me.energyCap} color="#d9a441" title={`Batas Energi tumbuh +5 tiap level (100 di Level 1, maks 300). Kamu Level ${me.level} → maks ${me.energyCap}.`} />
-              <Bar icon="nerve" label="NYALI" value={me.nerve} cap={me.nerveCap} color="#7a5fd0" title={`Batas Nyali tumbuh dari XP kejahatan (+5 tiap 50 XP kejahatan, maks 60). Batasmu sekarang ${me.nerveCap}.`} />
-              <Bar icon="smile" label="BAHAGIA" value={me.happy} cap={me.happyCap} color="#3fae5a" title="Bahagia menuju 50 dengan sendirinya (di atas 50 turun perlahan, di bawah 50 pulih); Bahagia tinggi menaikkan hasil gym." />
-              <Bar icon="heart" label="NYAWA" value={me.life} cap={me.lifeCap} color="#c0453a" title={`Batas Nyawa tumbuh tiap level dari 100 di Level 1. Kamu Level ${me.level} → maks ${me.lifeCap}.`} />
+            <div className="atlas-resources">
+              <Bar icon="bolt" label="Energi" value={me.energy} cap={me.energyCap} color="#d9a441" title={`Batas Energi tumbuh +5 tiap level (100 di Level 1, maks 300). Kamu Level ${me.level} → maks ${me.energyCap}.`} />
+              <Bar icon="nerve" label="Nyali" value={me.nerve} cap={me.nerveCap} color="#7a5fd0" title={`Batas Nyali tumbuh dari XP kejahatan (+5 tiap 50 XP kejahatan, maks 60). Batasmu sekarang ${me.nerveCap}.`} />
+              <Bar icon="smile" label="Bahagia" value={me.happy} cap={me.happyCap} color="#3fae5a" title="Bahagia menuju 50 dengan sendirinya (di atas 50 turun perlahan, di bawah 50 pulih); Bahagia tinggi menaikkan hasil gym." />
+              <Bar icon="heart" label="Nyawa" value={me.life} cap={me.lifeCap} color="#c0453a" title={`Batas Nyawa tumbuh tiap level dari 100 di Level 1. Kamu Level ${me.level} → maks ${me.lifeCap}.`} />
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm">
+            <div className="atlas-balances">
               <span className="flex items-center gap-1 font-bold"><Icon name="coin" size={16} /> <span className="tabular-nums">{fmt(goldShown)}</span> gold</span>
               <span className="tabular-nums"><strong>{me.knc}</strong> KNC</span>
               <span className="tabular-nums"><strong>{fmt(chipsShown)}</strong> chip</span>
@@ -1016,8 +1028,8 @@ function GameShell({ token, onLogout }: { token: string; onLogout: () => void })
 
       {me.travel && <TravelStrip travel={me.travel} serverNow={world.serverNow} />}
 
-      <div className="relative mx-3 sm:mx-4 mt-3">
-        <nav ref={navRef} className="flex gap-2 overflow-x-auto pb-1 scroll-smooth" role="tablist" aria-label="Bagian permainan" onScroll={measureNav}
+      <div className="atlas-navigation">
+        <nav ref={navRef} className="atlas-tabs" role="tablist" aria-label="Bagian permainan" onScroll={measureNav}
           onKeyDown={(e) => {
             if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
             const focusedKey = (document.activeElement?.id ?? "").replace(/^tab-/, "");
@@ -1031,13 +1043,13 @@ function GameShell({ token, onLogout }: { token: string; onLogout: () => void })
           }}>
           {TABS.map((t) => (
             <button key={t.key} id={`tab-${t.key}`} type="button" role="tab" aria-selected={tab === t.key} aria-controls={`panel-${t.key}`}
-              tabIndex={tab === t.key ? 0 : -1} className="chip-tab flex items-center gap-1.5 shrink-0"
+              tabIndex={tab === t.key ? 0 : -1} className="atlas-tab"
               onClick={() => { setTab(t.key); setNotice(null); }}>
               <Icon name={t.icon} size={15} /> {t.label}
             </button>
           ))}
         </nav>
-        <div className="mt-1 flex flex-wrap items-center justify-start gap-2" role="group" aria-label="Pintasan ke bagian di dalam tab">
+        <div className="atlas-shortcuts" role="group" aria-label="Pintasan ke bagian di dalam tab">
           <span className="text-xs font-bold text-[var(--dim)]">Pintasan:</span>
           <button type="button" className="chip-tab" aria-label="Buka Balapan di tab Kasino Nusantara"
             onClick={() => { setRacingSignal((n) => n + 1); goAnchor("casino", "balapan"); }}>
@@ -1114,12 +1126,17 @@ function GameShell({ token, onLogout }: { token: string; onLogout: () => void })
       <main id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} aria-busy={busy} className="mx-3 sm:mx-4 mt-3 pb-8 pb-safe">
         <fieldset disabled={busy} style={{ display: "contents", border: 0, margin: 0, padding: 0 }}>
         {tab === "map" && (
-          <div className="grid gap-4 [&>*]:min-w-0">
+          <div className="atlas-map-page">
+            <div className="atlas-workspace">
+            <div className="atlas-map-stage">
+            <h2>Peta Indonesia</h2>
             <MapView regions={world.regions} myRegionId={me.regionId} selectedId={selected?.id ?? null} travel={me.travel} warRegionIds={world.wars.filter((w) => w.status === "active").map((w) => w.regionId)} serverNow={world.serverNow} onSelect={(id) => { setSelectedRegion(id); setConfirmMap(null); setPayWith(null); setConfirmFlight(null); }} />
             <p className="text-xs text-[var(--dim)] -mt-2">
               Legenda peta: <strong style={{ color: "#2f7fc4" }}>cincin biru-putih</strong> = daerah tempatmu berdiri (bukan negara) · daerah <strong>berisi emas</strong> = sudah ada negara yang didirikan di sana · daerah <strong>putih</strong> = belum ada negara · <strong>bingkai emas</strong> = daerah yang sedang kamu pilih · lencana kecil di tiap daerah: cuaca hari ini (cerah/berawan/hujan/badai), angka warga yang sedang di sana, tanda merah = front perang aktif, tanda oranye = meter pemberontakan berjalan{me.travel ? <> · <strong>garis rute + penanda TUJUAN</strong> = penerbanganmu menuju {me.travel.toName}; cincin di {me.travel.fromName} adalah titik berangkat, bukan posisimu sekarang</> : ""}.
             </p>
-            <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            </div>
+            <div className="atlas-region">
+            <label className="grid gap-2 text-sm font-semibold">
               Pilih daerah dari daftar
               <select
                 aria-label="Pilih daerah dari daftar"
@@ -1279,6 +1296,8 @@ function GameShell({ token, onLogout }: { token: string; onLogout: () => void })
                 </p>
               </section>
             )}
+            </div>
+            </div>
             {me.travel && <TravelPanel travel={me.travel} serverNow={world.serverNow} />}
             <WeatherPanel world={world} />
             <div id="misi-harian" style={{ scrollMarginTop: 12 }}>
@@ -1311,6 +1330,7 @@ function GameShell({ token, onLogout }: { token: string; onLogout: () => void })
         <p className="mt-6 text-xs text-[var(--dim)]">Versi build: {world.buildId ?? BUILD_ID}{busy ? " · mengirim aksi ke server…" : ""}</p>
         </fieldset>
       </main>
+      </div>
     </div>
   );
 }
