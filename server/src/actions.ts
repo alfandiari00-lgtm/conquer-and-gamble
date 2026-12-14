@@ -389,7 +389,7 @@ const defineAction = <Req extends z.ZodType, Res extends z.ZodType>(
 
 // Build identifier surfaced in the snapshot and the landing stats so an
 // audit can cite exactly which build it inspected.
-export const BUILD_ID = "2026-12-14-review75-r1";
+export const BUILD_ID = "2026-12-14-review76-r1";
 // Run54 (report 01 B1): global monotonic snapshot sequence. Assigned
 // at getWorld handler start; the client drops any response whose seq
 // is below its cached snapshot's, so an out-of-order poll can never
